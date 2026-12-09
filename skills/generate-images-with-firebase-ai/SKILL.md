@@ -1,6 +1,6 @@
 ---
 name: generate-images-with-firebase-ai
-description: "Use when generating or editing images from Flutter/Dart with Firebase AI Logic and a Gemini image model (Nano Banana), making the first call work, choosing Gemini Developer API vs Vertex AI, hitting quota, billing or App Check failures, getting empty or image-only responses, sending a user photo as input, controlling aspect ratio or size, writing the image prompt, or deciding what to test."
+description: "Use when generating or editing images from Flutter/Dart with Firebase AI Logic and a Gemini image model (Nano Banana), making the first call work, choosing the Gemini Developer API vs the Agent Platform (Vertex AI) Gemini API, hitting quota, billing or App Check failures, getting empty or image-only responses, sending a user photo as input, controlling aspect ratio or size, writing the image prompt, or deciding what to test."
 license: MIT
 ---
 
@@ -42,7 +42,7 @@ modalities, as in the call below.
 
 ```dart
 final model = FirebaseAI.googleAI().generativeModel(
-  model: 'gemini-3.1-flash-image',
+  model: 'gemini-nano-banana-2.1', // latest stable; see references/models.md
   generationConfig: GenerationConfig(
     responseModalities: [
       ResponseModalities.text,
@@ -64,16 +64,16 @@ final response = await model.generateContent([
 ```
 
 `FirebaseAI.googleAI()` is the Gemini Developer API. Prefer it: it needs no GCP
-surface of its own, and its free tier covers text. `FirebaseAI.vertexAI()`
-requires Blaze regardless of model and buys you GCP-side controls, so reach for
-it when the project already lives in Vertex rather than by default.
+surface of its own, and its free tier covers text. `FirebaseAI.agentPlatform()`
+is the Agent Platform Gemini API (formerly Vertex AI). It requires Blaze
+regardless of model and buys you GCP-side controls, so reach for it when the
+project already lives there rather than by default.
 
-Do not pass `appCheck:` or `auth:` to `googleAI()`. Both parameters are
-deprecated in current `firebase_ai`; the instance resolves them from the
-`FirebaseApp` on its own.
+Current `firebase_ai` has no `vertexAI()`, and `googleAI()` takes no
+`appCheck:` or `auth:`: the instance finds App Check and Auth through the
+`FirebaseApp` on its own. Older examples use all three, so update them.
 
-For model IDs, aspect-ratio and size enums, and when Imagen beats Gemini, read
-`references/models.md`.
+For model IDs and the aspect-ratio and size enums, read `references/models.md`.
 
 ## 3. Reading the response
 
@@ -208,6 +208,6 @@ at the source.
 ## Reference files
 
 - `references/setup.md`: Firebase console path, provider choice, billing, and the web App Check debug-token trap
-- `references/models.md`: model IDs, aspect-ratio and size enums, Gemini vs Imagen
+- `references/models.md`: model IDs and their status, aspect-ratio and size enums, no Imagen
 - `references/prompting.md`: the mistakes image prompts actually make, and the phrasings that fix them
 - `references/testing.md`: unit, golden, e2e and eval layers, and what each cannot reach

@@ -40,12 +40,12 @@ afterwards than to set correctly now.
 
 ## Provider choice
 
-| | Gemini Developer API (`FirebaseAI.googleAI()`) | Vertex AI (`FirebaseAI.vertexAI()`) |
+| | Gemini Developer API (`FirebaseAI.googleAI()`) | Agent Platform Gemini API, formerly Vertex AI (`FirebaseAI.agentPlatform()`) |
 | --- | --- | --- |
 | Plan | Spark works for text | Blaze required, always |
 | Setup | Minimal | GCP project surface |
 | Image generation | Blaze required | Blaze required |
-| Pick it when | Default | Already on Vertex, or you need GCP-side controls |
+| Pick it when | Default | Already on Agent Platform, or you need GCP-side controls |
 
 Neither provider gives you free image generation. The difference is only where
 text-model work is free.

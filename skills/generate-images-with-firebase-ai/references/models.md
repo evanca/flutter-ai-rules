@@ -5,9 +5,20 @@
 Image model IDs churn faster than anything else here. Treat any ID written
 down, including these, as a starting guess to confirm rather than a fact.
 
-`gemini-3.1-flash-image` is Nano Banana 2, the current default for
-text-and-image in, text-and-image out. `gemini-2.5-flash-image` is the previous
-generation and resolves to `gemini-2.5-flash-preview-image`.
+Use the latest stable image model on the
+[Firebase AI Logic models page](https://firebase.google.com/docs/ai-logic/models).
+That is `gemini-nano-banana-2.1` (Nano Banana 2.1), which the page calls its
+primary workhorse for image generation and conversational editing. On the
+Agent Platform Gemini API (formerly Vertex AI), the page marks it a short-term
+availability model.
+
+The other stable image models are `gemini-3.1-flash-image` (Nano Banana 2),
+`gemini-3.1-flash-lite-image` (Nano Banana 2 Lite) and `gemini-3-pro-image`
+(Nano Banana Pro). All of them need the Blaze plan.
+
+The original Nano Banana, `gemini-2.5-flash-image`, is shut down. Firebase AI
+Logic retired it on 2 October 2026 and names `gemini-nano-banana-2.1` as its
+replacement, so code that still calls it fails like a misspelled ID.
 
 Confirm what your project can actually reach before debugging a failing call,
 since a retired or misspelled ID and an unbilled project fail in similar ways:
@@ -16,25 +27,16 @@ since a retired or misspelled ID and an unbilled project fail in similar ways:
 curl -s "https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY" | grep '"name"'
 ```
 
-## Gemini image generation vs Imagen
+That list covers every model the Gemini API serves. Firebase AI Logic supports
+only the ones on its models page, so pick from the page, not the list.
 
-Both are reachable from `firebase_ai`. They are not interchangeable.
+## No Imagen
 
-| | Gemini (`generativeModel`) | Imagen (`imagenModel`) |
-| --- | --- | --- |
-| Input image | Yes: edit, restyle, keep a face | Text prompt only |
-| Text back with the image | Yes, interleaved parts | No |
-| Multiple images per call | No | `numberOfImages` |
-| Negative prompt | No | `negativePrompt` |
-| Watermark control | No | `addWatermark` |
-| Conversational refinement | Yes, via chat | No |
-
-Choose Gemini when the user supplies a photo, when you need machine-readable
-text alongside the image, or when you want to iterate on a result. Choose
-Imagen for pure text-to-image where you want several candidates in one call or
-a negative prompt.
-
-The rest of this file covers Gemini.
+Firebase AI Logic shut down every Imagen model on 30 June 2026, and
+`firebase_ai` 4.0.0 removed `imagenModel` with them. Use a Gemini image model
+for text-to-image too. It returns one image per call, so make several calls
+when you want candidates. It has no negative-prompt field, so describe the
+scene you want instead of listing what to leave out.
 
 ## `ImageConfig`, the only reliable size control
 
