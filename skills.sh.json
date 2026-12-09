@@ -60,12 +60,11 @@
     },
     {
       "title": "Shipping and product",
-      "description": "Accessibility, inclusive design, purchases, and on-device AI.",
+      "description": "Accessibility, inclusive design, and purchases.",
       "skills": [
         "accessibility",
         "inclusive-design",
-        "revenuecat-testing",
-        "developing-genkit-dart"
+        "revenuecat-testing"
       ]
     }
   ]

@@ -36,7 +36,6 @@ and is attributed at the point of use.
 | [FlutterFire](https://firebase.flutter.dev) | 3-Clause BSD | 3-Clause BSD | `flutterfire-configure` |
 | Package repositories and READMEs — [bloc](https://github.com/felangel/bloc), [riverpod](https://github.com/rrousselGit/riverpod), [provider](https://github.com/rrousselGit/provider), [mocktail](https://github.com/felangel/mocktail) | MIT | MIT | `bloc`, `riverpod`, `provider`, `mocktail`, `flutter-change-notifier` |
 | [mockito](https://github.com/dart-lang/mockito), [Patrol](https://patrol.leancode.co) | Apache 2.0 | Apache 2.0 | `mockito`, `patrol-e2e-testing` |
-| [Genkit](https://pub.dev/packages/genkit) | Apache 2.0 | Apache 2.0 | `developing-genkit-dart` |
 | [GOV.UK](https://www.gov.uk) service guidance | Open Government Licence v3.0 | — | `inclusive-design` |
 | [MDN Web Docs](https://developer.mozilla.org) | **CC BY-SA 2.5 or later** | CC0 | `accessibility`, `flutter-pre-caching` |
 | [W3C](https://www.w3.org) — WCAG, WAI | **W3C Document License** | — | `accessibility`, `inclusive-design` |
