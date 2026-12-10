@@ -42,7 +42,7 @@ modalities, as in the call below.
 
 ```dart
 final model = FirebaseAI.googleAI().generativeModel(
-  model: 'gemini-nano-banana-2.1', // latest stable; see references/models.md
+  model: 'gemini-nano-banana-3', // latest stable; see references/models.md
   generationConfig: GenerationConfig(
     responseModalities: [
       ResponseModalities.text,

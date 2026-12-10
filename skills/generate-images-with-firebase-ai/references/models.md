@@ -7,17 +7,18 @@ down, including these, as a starting guess to confirm rather than a fact.
 
 Use the latest stable image model on the
 [Firebase AI Logic models page](https://firebase.google.com/docs/ai-logic/models).
-That is `gemini-nano-banana-2.1` (Nano Banana 2.1), which the page calls its
-primary workhorse for image generation and conversational editing. On the
-Agent Platform Gemini API (formerly Vertex AI), the page marks it a short-term
-availability model.
+That is `gemini-nano-banana-3` (Nano Banana 3), stable since 8 December 2026,
+which the page calls its flagship model for image generation and
+conversational editing. On the Agent Platform Gemini API (formerly Vertex AI),
+the page marks it a short-term availability model.
 
-The other stable image models are `gemini-3.1-flash-image` (Nano Banana 2),
+The other stable image models are `gemini-nano-banana-2.1` (Nano Banana 2.1),
+the fast, cost-efficient workhorse, `gemini-3.1-flash-image` (Nano Banana 2),
 `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite) and `gemini-3-pro-image`
 (Nano Banana Pro). All of them need the Blaze plan.
 
 The original Nano Banana, `gemini-2.5-flash-image`, is shut down. Firebase AI
-Logic retired it on 2 October 2026 and names `gemini-nano-banana-2.1` as its
+Logic retired it on 2 October 2026 and names `gemini-nano-banana-3` as its
 replacement, so code that still calls it fails like a misspelled ID.
 
 Confirm what your project can actually reach before debugging a failing call,
