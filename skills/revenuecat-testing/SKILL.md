@@ -1,42 +1,19 @@
 ---
 name: revenuecat-testing
-description: "Use when testing RevenueCat purchases/subscriptions, setting up sandbox testing, debugging a purchase/restore/trial, verifying entitlements or events, checking an app is ready for a RevenueCat experiment, or writing an IAP QA plan."
+description: "Use when testing RevenueCat purchases, subscriptions, restores, account ownership, entitlement delivery, or release readiness."
 license: MIT
 ---
 
 # RevenueCat Testing
 
-Help a developer systematically verify their RevenueCat integration works before shipping — turning "I added RevenueCat, does it actually work?" into a concrete, checkable QA plan. The full use-case matrix, methods, platform differences, and the verifiable signal for each case live in `references/use_cases.md`. Read it for exact event names and preconditions; this file is the operating guide.
+Use the [transaction matrix](references/use_cases.md) to plan app and package tests and collect release evidence. Record the platform, resolved SDK version, applicable product types, entitlement or value delivered, app identity model, and effective sandbox and production restore policies. Enable SDK debug logs before configuration in the test build. Resolve offering, product identifier, and configuration errors before attempting purchases.
 
-**The organizing principle:** every RevenueCat behavior has a **verifiable signal** — a specific dashboard event (`INITIAL_PURCHASE`, `TRANSFER`, `EXPIRATION`, `PRODUCT_CHANGE`, `CANCELLATION`), a `period_type` value, or a CustomerInfo/debug-log state. A test isn't "did the app not crash"; it's "did the expected event appear in the customer's history with the right fields." Always tie a test to its signal, or it isn't really testing anything.
+1. For a shared package or app integration, automate the matrix rows that exercise its responsibilities. Inject SDK responses, interruptions, and reordering through the app or package boundary. Assert both the resulting state and externally visible effects, including dispatch and delivery counts.
+2. For a mobile release candidate, collect physical-device evidence for each shipping platform using [Apple sandbox](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox) or [Google Play license testing](https://developer.android.com/google/play/billing/test). Use the candidate's store-specific RevenueCat app configuration and test accounts. On Play, verify the purchasing Google account is a license tester before confirming. Test only with sandbox payment methods and demo products where appropriate.
+3. Record each row's layer, result, candidate build or package version, platform/device, environment, test account alias, product and entitlement IDs, expected and actual app/provider state, and evidence. Use redacted logs, customer history, or test output. Track automated package tests, RevenueCat Test Store, physical-device store sandbox, and production verification as separate results. Record unsupported or blocked scenarios with the reason. No real purchase is needed for this matrix.
 
-## How to use this skill
+For Flutter, RevenueCat's [Purchase Tester](https://github.com/RevenueCat/purchases-flutter/tree/main/revenuecat_examples/purchase_tester) can help isolate SDK or catalog setup and provides integration test examples. Collect release evidence in the app that ships.
 
-1. **Get the setup facts**: platform(s) (iOS / Android / cross-platform / web billing), SDK (native, RN, Flutter, etc.), whether they've enabled debug logs and sandbox accounts yet, and what specifically they're trying to verify or why they think something is broken.
-2. **Establish prerequisites first** — most "purchases don't work" reports are config problems visible before any purchase:
-   - Debug logs on *before* `configure()` (iOS `Purchases.logLevel = .debug`; Android `setLogLevel(LogLevel.DEBUG)`), and check for **"Invalid Product Identifiers"** and error-level logs. Fix those before touching purchase flows.
-   - Sandbox environment set up; multiple sandbox test IDs ready if any account-switching is in scope.
-   - Point them at the debug overlay (`debugRevenueCatOverlay()` / `DebugRevenueCatBottomSheet`) to preview offerings and run test purchases quickly.
-3. **Map their goal to use cases** from the reference and produce the plan (below).
+## Diagnose a failed row
 
-**Reference implementation (especially for Flutter):** RevenueCat ships an official **Purchase Tester** sample app at `github.com/RevenueCat/purchases-flutter/tree/main/revenuecat_examples/purchase_tester`. It's a runnable app exercising the flows this skill tests — dedicated screens for product change (`product_change_testing_screen.dart`), paywalls and paywall-footer, customer center, virtual currency, winback offers, and custom paywall-impression testing — plus an end-to-end integration test at `integration_test/app_test.dart`. Point Flutter users there to (a) run a known-good build to isolate whether a bug is in their code vs. their store/RevenueCat config, and (b) model their own `integration_test` widget tests on `app_test.dart`. For non-Flutter SDKs, RevenueCat has equivalent Purchase Tester apps in each SDK repo.
-
-## The six testing domains
-
-Pull the specific rows from `references/use_cases.md`; here's the shape so you know what to cover:
-
-1. **Subscription lifecycle** — purchase, free trial/intro offer (`period_type` = `TRIAL`/`INTRO`), renewal, upgrade/downgrade (`PRODUCT_CHANGE`), cancellation, expiration, refund. **Platform gotcha to always flag:** iOS sandbox refunds are not possible — the App Store routes users to Apple support and the `CANCELLATION`/`CUSTOMER_SUPPORT` event can take ~24h; Google Play refunds are dashboard-driven.
-2. **Configuration** — anonymous vs identified App User IDs (verify via debug log + CustomerInfo), offering display, and login/logout — where the key risk is **unintended data merging** between accounts.
-3. **Restoring flow** — the account-switching/transfer matrix. This is the highest-value, most-bug-prone area: `syncPurchases()`, restore-to-new-ID, the three-ID conflict case (transfer succeeds for the empty ID, errors for the one that already owns the sub), and transfer-disabled behavior. The signal throughout is whether a `TRANSFER` event fires (or correctly does *not*).
-4. **Paywalls** — display & purchase, localization (device/store-account country → language + localized price), and intro-offer eligibility display for fresh users.
-5. **RevenueCat Billing (web)** — purchase, trial auto-conversion, expiration.
-6. **Before an experiment** — the app must render the SDK's *current* offering (or the placement's current offering), never a hard-coded one, or customers don't split evenly between variants; and the installed SDK must meet the feature-gate minimum for anything the experiment relies on. Setting up and running the experiment itself is the RevenueCat AI Toolkit's `revenuecat-experiments` skill.
-
-## Deliverables
-
-- **QA test plan** — a checklist of the use cases relevant to their app (skip web billing if they're mobile-only, skip trials if they have none, add the pre-experiment checks when an experiment is planned), each row as: *action → expected event/signal → where to see it*. This is the primary output; make it copy-pasteable into a QA doc or issue tracker.
-- **Debugging a specific failure** — diagnose against the reference: is it a prereq problem (invalid product IDs, logs off, wrong sandbox account)? a wrong-signal expectation (e.g. expecting `TRANSFER` when transfer is disabled)? a platform difference (iOS refund can't be sandbox-tested)? Name the expected event and where it should appear, then work backward from what they actually see.
-- **Restore/transfer walkthrough** — when the user is confused about account switching, walk the specific ID configuration and the expected `TRANSFER`-or-error outcome for each ID, since this is the area the docs spend the most care on.
-- **Sandbox setup guidance** — the prerequisites section, adapted to their platform and SDK.
-
-Tie every recommendation to the verifiable signal in `references/use_cases.md` — the event cheat-sheet at the bottom of that file maps each event to what it proves.
+Compare the selected offering, package and store product with the expected catalog, then compare the affected app user, store test account and current `CustomerInfo` with the RevenueCat customer history. Retain the SDK error classification and whether checkout had already been dispatched. Treat an unresolved post-dispatch outcome as uncertain, and rerun the reconciliation checks before another checkout. When the app has a backend, compare its view and delivered value with the reconciled provider state.

@@ -1,64 +1,30 @@
-# RevenueCat testing use cases
+# RevenueCat transaction matrix
 
-Source: revenuecat.com/docs/guides/testing-guide/use-cases and /docs/test-and-launch/debugging (compiled 2026-07); section 6 from /docs/tools/experiments-v1/experiments-overview-v1 and the RevenueCat AI Toolkit's `revenuecat-sdk-compatibility` skill. Every use case below lists the method and the **verifiable signal** — the dashboard event or CustomerInfo/log state that proves it worked. Cross-reference all events in the RevenueCat customer history; some (like iOS refunds) can take up to 24 hours.
+Use fresh and previously entitled test identities. Distinguish the app account, RevenueCat App User ID and store account. For each applicable row, verify access to the actual paid feature or delivery of the purchased value. Inspect current `CustomerInfo`, customer history, and the backend when present. A purchase callback, paywall dismissal, or webhook by itself does not establish that value was delivered.
 
-## Prerequisites (do first, every platform)
-
-- **Enable debug logs before `configure()`**: iOS/macOS `Purchases.logLevel = .debug`; Android `Purchases.setLogLevel(LogLevel.DEBUG)`; RN/Flutter set log level before configure. (iOS: disabling `OS_ACTIVITY_MODE` in the Xcode scheme blocks debug logs from printing.)
-- **Watch logs for "Invalid Product Identifiers"** and any error-level messages *before* attempting sandbox purchases — fix product config first.
-- **Debug overlay** to preview offerings/packages/products and run test purchases: iOS 4.22.0+ `.debugRevenueCatOverlay()` (SwiftUI) / `presentDebugRevenueCatOverlay()` (UIKit); Android 6.9.2+ `DebugRevenueCatBottomSheet`.
-- **Sandbox environment** is required for all tests except iOS refund verification. Use **multiple sandbox test IDs** for account-switching/transfer scenarios.
-
-## 1. Subscription lifecycle
-
-| Use case | Method | Verify |
+| Scenario | Exercise | Expected result and evidence |
 |---|---|---|
-| Purchase flow | Buy in sandbox | Purchase event with correct App User ID on overview |
-| Free trials & intro offers | Fresh sandbox user, buy product with offer attached | Purchase event `period_type` = `TRIAL` or `INTRO` |
-| Cancellation | Cancel via device settings, or RevenueCat API (Google Play) | `CANCELLATION` event in customer history immediately |
-| Expiration | Let billing cycle end | `EXPIRATION` event at expiry timestamp; entitlement/content access revoked |
-| Upgrades/downgrades | Change tier within a subscription group | `PRODUCT_CHANGE` event with correct old + new product IDs |
-| Refund handling | Google Play: refund from dashboard. **iOS: sandbox refunds not possible** — App Store directs users to Apple support | `CANCELLATION` event, reason `CUSTOMER_SUPPORT`, appears after ~24h; app degrades gracefully |
-| Google offers | SDK auto-applies longest free trial / cheapest intro; manual via `subscriptionOptions` | Correct offer applies at purchase; offers tagged `rc-ignore-offer` are NOT auto-selected |
+| Product selection | Resolve the current offering or placement. Change selection before checkout and simulate missing products. Check eligible offers and localized store prices where used. | Selected package, product or plan, displayed price, and store checkout agree. Missing products cannot dispatch. |
+| Account lifecycle | Start as a guest if supported, then sign in, sign out, switch users, and return to the original account. Run with both fresh and existing identified users. | Correct SDK identity and entitlement for each user. Expected aliases match the provider's rules and the app's account policy. Prior account state never grants access to the new account. [App User ID and alias rules](https://www.revenuecat.com/docs/customers/identifying-customers) |
+| Purchase success | Approve the selected product and repeat the flow for each distinct delivery path. | One purchase for the intended product and user, and one delivery of the expected entitlement, consumable or allowance. Verify the store result, RevenueCat history, and access or balance in the app. |
+| Checkout cancellation or decline | Dismiss the store UI or use a declined payment test instrument. | No new delivery. The app preserves any existing access and allows a new user-initiated checkout when appropriate. For an already-owned product, verify recovery via current status or restore. |
+| Pending or deferred checkout | Trigger a pending store payment or approval and test both completion and failure, including when completion happens while the app is closed. | Pending grants no new value. The app reconciles on return and delivers once after confirmed success. Failure settles without a grant. [Apple sandbox scenarios](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox), [Google Play test instruments](https://developer.android.com/google/play/billing/test) |
+| Retryable preflight or network failure | Fail offering fetch or another known pre-dispatch step, then reconnect. | No store request was sent. The failed operation can be retried safely, and any subsequent checkout is user-initiated. |
+| Uncertain outcome after dispatch | Inject a store problem, lost callback, or timeout after sending checkout. Run one case where the store completed the charge and another where it did not. | No automatic re-purchase or premature grant. Check current status for the originating account and reconcile through SDK, store or backend evidence. A cached miss is insufficient proof of failure. Provide a recovery state while unresolved. [SDK errors](https://www.revenuecat.com/docs/test-and-launch/errors), [CustomerInfo and caching](https://www.revenuecat.com/docs/customers/customer-info) |
+| Double submit and replay | Tap twice and initiate from two entry points. Repeat the same transaction result, restore or delivery message. | A single checkout in flight, one grant per transaction or billing period, according to the product, and stable balance/access after replay. Assert invocation counts in automated tests. |
+| Delayed or out-of-order callback | Hold one response, apply a newer state or switch accounts, then release the older response. | Older state cannot regress the current entitlement or grant value to another account. Reconcile results against the originating identity and current state. |
+| Interruption and cold restart | Background or terminate the app before checkout, while pending, after store approval, and during delivery. Relaunch with and without connectivity. | The app recovers the correct state from the active account, SDK and backend. Completion is delivered once, with usable retry or recovery when the app can establish the outcome. |
+| Reinstall | Reinstall with the same store account. Test identified sign-in and guest restore where supported. | Identified users recover through their existing identity. Anonymous reinstall may create a new App User ID, so verify recovery against the configured restore policy. Balance is neither reset nor duplicated by reinstall where the product promises persistence. [Anonymous identity and reinstall](https://www.revenuecat.com/docs/customers/identifying-customers) |
+| Restore and conflicting ownership | Restore with the purchaser, then with a second App User ID on the same store account. Repeat using an active and an expired purchase, and a different store account. For the same-receipt case also attempt purchase if supported. | Same-owner restore recovers eligible value without charging. Other-owner behavior follows the effective transfer policy, including any sandbox override. Check both accounts, expected alias/transfer or ownership error, and value after a repeated restore. [Restore and sync](https://www.revenuecat.com/docs/getting-started/restoring-purchases), [Transfer policies](https://www.revenuecat.com/docs/projects/restore-behavior) |
+| Expired or inactive receipt | Provide an expired or inactive purchase, including a stale cached active snapshot, then reconcile online. | Access follows the current entitlement and any configured offline/grace behavior. Expired ownership alone does not grant access or replenish value. |
+| Renewal, cancellation and plan changes | Let a sandbox plan renew, turn off renewal and let it expire, and test configured upgrades/downgrades, trials, grace and refunds where supported. | Confirm new periods and any periodic allowance once, access through the paid period as applicable, and revocation when entitlement becomes inactive. Use purchase, `RENEWAL`, `CANCELLATION`, `EXPIRATION` and `PRODUCT_CHANGE` history with product and period fields as applicable. [Apple refund tests](https://developer.apple.com/documentation/storekit/testing-refund-requests), [Google Play subscription tests](https://developer.android.com/google/play/billing/test) |
+| Server reconciliation | Delay, duplicate, reorder or omit a webhook. Interrupt fulfillment after accepting an event, then retry. Exercise a sandbox transaction through the deployed test integration if used by the app. | Duplicate event IDs and replayed transactions are idempotent. Current provider state converges with server and app access without cross-environment grants or duplicate value. Confirm that a later reconciliation can repair missed delivery. [RevenueCat webhook delivery and deduplication](https://www.revenuecat.com/docs/integrations/webhooks) |
 
-**Platform notes:** Google Play uses `PRORATION` modes for tier changes; iOS follows Apple's upgrade/downgrade timing.
+For conflicting identified owners, derive the expected result from the actual [restore policy](https://www.revenuecat.com/docs/projects/restore-behavior). With **Transfer to new App User ID**, verify that access moves and a `TRANSFER` is recorded. With **Transfer if there are no active subscriptions**, test both active and inactive ownership. With **Keep with original App User ID**, verify that the original owner retains access and the second user gets the ownership error. Test legacy sharing only where configured. For an anonymous prior owner, verify the expected aliasing separately. Test the purchase path with an existing receipt where applicable, since transfer policy can affect purchase as well as restore.
 
-## 2. Configuration
+Use package tests for deterministic fault injection and counters. Use real-device store sandbox for available product selection, actual store checkout, account ownership, restore, renewal, and app return or reinstall. Reproduce hard-to-control timing in automated tests and label that evidence at its actual layer. Exercise the signed candidate and verify service-side state when the integration depends on it. If RevenueCat Web Billing is in scope, run its configured checkout, trial conversion and expiration cases in its [test environment](https://www.revenuecat.com/docs/web/web-billing/testing). When testing consumables, check the app's delivery record and the store's restore capabilities for that product type.
 
-| Use case | Method | Verify |
-|---|---|---|
-| Anonymous App User ID | `configure()` with no appUserID | Log `Initial App User ID - $RCAnonymousID:[hash]`; CustomerInfo shows anonymous ID |
-| Identified App User ID | `configure(appUserID:)` | Log shows custom ID; CustomerInfo shows it as Original App User ID |
-| Display offering flow | Fetch current offerings / by placement / custom by ID | Offerings render; packages grouped by type (monthly, annual, …) |
-| Login/logout flow | configure → logIn(custom ID) → logOut → logIn(different ID) | CustomerInfo updates correctly; **no unintended data merging** between accounts |
-
-## 3. Restoring flow (the account-switching matrix — the trickiest area)
-
-| Use case | Precondition | Verify |
-|---|---|---|
-| `syncPurchases()` across accounts | ID#1 has active sub, ID#2 has none | ID#2 gains access; `TRANSFER` event in history |
-| Restore purchases (transfer to new ID) | Access paid on ID#1 → log out → new ID → tap Restore | New ID gets access without repurchase; `TRANSFER` event |
-| Restore with no active subs / conflict | ID#1 has sub, ID#2 none, ID#3 same sub | ID#2 gets transfer; ID#3 gets an error and **no** `TRANSFER` |
-| Keep with original ID (transfer disabled) | Log in with a different ID from the same store account | Error message; **no** `TRANSFER`; purchases stay on original ID |
-| Share between IDs (legacy aliasing) | — | Both IDs merge in history; ID#2 gains ID#1's entitlements |
-
-## 4. Paywalls
-
-| Use case | Setup | Verify |
-|---|---|---|
-| Display & purchase | Show paywall | Correct packages render fullscreen; purchase event in history |
-| Localization | Set device/store account to target country | Correct language + localized pricing |
-| Intro offer eligibility display | Fresh (eligible) user | Paywall shows intro offer; `INITIAL_PURCHASE` event includes offer details |
-
-## 5. RevenueCat Billing (Web)
-
-| Use case | Verify |
-|---|---|
-| Purchase flow | `INITIAL_PURCHASE` event on completion; entitlements grant access immediately |
-| Free trials | Trial applies per configured criteria; auto-converts to paid unless canceled |
-| Expiration | `EXPIRATION` event; access to protected content lost |
-
-## 6. Before an experiment
+## Before an experiment
 
 Run these before anyone starts a RevenueCat experiment. An experiment works by changing which offering is *current* for each enrolled customer, so an app that hard-codes an offering shows it to every variant: customers don't split evenly and the results measure nothing. RevenueCat calls displaying the current offering "required to ensure customers are evenly split between variants". Setting up, starting, pausing and stopping the experiment is the AI Toolkit's `revenuecat-experiments` skill.
 
@@ -66,13 +32,3 @@ Run these before anyone starts a RevenueCat experiment. An experiment works by c
 |---|---|---|
 | App shows the SDK's current offering | Find where every paywall gets its offering. It must read `offerings.current` (the placement's current offering if placements are used), or show a RevenueCat paywall without an explicit offering — never `offerings.all['<id>']` or any other lookup by a literal offering identifier | No literal offering identifiers in paywall code. At runtime: set an offering override for the sandbox App User ID (dashboard → customer → *Current Offering* card) and refetch offerings; the paywall shows the override's packages without an app release. Remove the override afterwards: an override outranks experiments, so a tester who keeps one never sees a variant |
 | SDK meets the feature-gate minimum | Before relying on an SDK-gated feature (e.g. existing-customer enrollment, exposure tracking), look up its minimum per SDK with the toolkit's `revenuecat-sdk-compatibility` skill (MCP `list-sdk-feature-gates`) | The resolved SDK version (Flutter: `purchases_flutter` in `pubspec.lock`) is at or above the gate's `min_version`. For a live app, `list-sdk-versions` shows the share of last-30-day subscribers below it; they won't get the feature, so say so in the plan |
-
-## Event cheat-sheet (what proves what)
-
-- `INITIAL_PURCHASE` — first purchase / web purchase / paywall intro purchase
-- `RENEWAL` — successful renewal
-- `PRODUCT_CHANGE` — upgrade/downgrade (carries old + new product IDs)
-- `CANCELLATION` — user canceled (reason `CUSTOMER_SUPPORT` = refund)
-- `EXPIRATION` — entitlement lapsed at cycle end
-- `TRANSFER` — purchases moved to another App User ID (the restore/sync signal)
-- `period_type` on a purchase — `TRIAL` / `INTRO` / `NORMAL`
