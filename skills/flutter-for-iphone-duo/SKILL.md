@@ -22,6 +22,6 @@ Adapt a Flutter app to the foldable iPhone Duo: a closed outer display, a fully 
 ## Rules
 
 - Use closed outer portrait and fully open inner landscape as the default pair unless the project has chosen another orientation.
-- Don't override Apple's default bar placement. Flutter has no system side bars, so render the side column yourself.
+- Don't override Apple's default bar placement. Flutter doesn't move a bottom bar to the side by itself, so render the side column yourself and swap the bottom bar for `NavigationRail` on the trailing edge.
 - Keep the same destinations, selection, drafts and pending work across every pose.
 - Treat verified device evidence and simulated renders as separate, and name any pose left unverified.
