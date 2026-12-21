@@ -25,7 +25,7 @@ Use this workflow for a view that can resize while somebody is using it.
 
 ### Apple illustrations for Duo
 
-Open and view all six images at the start of every Duo layout task. If the Markdown preview does not show them, open the images in a browser. Keep the references available while working and view them again alongside the final frames before handoff.
+Open and view all seven images at the start of every Duo layout task. If the Markdown preview does not show them, open the images in a browser. Keep the references available while working and view them again alongside the final frames before handoff.
 
 **Outer display.** Check compact portrait reachability and asymmetric space for the camera and side controls.
 
@@ -39,7 +39,9 @@ Open and view all six images at the start of every Duo layout task. If the Markd
 
 ![Apple’s illustration of six iPhone Duo poses](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-poses@2x.png)
 
-**Mail.** Check that the selected detail stays visible as the list expands beside it, and that actions remain reachable at the side.
+**Mail.** On the closed display, check that the selected email can be read with its actions at the side. On the open display, check that the same email stays visible as the list expands beside it.
+
+![Apple Mail on the outer display with the selected email and side controls](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-mail-compact@2x.png)
 
 ![Apple Mail on the inner display with list, detail and side controls](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-mail-full@2x.png)
 
