@@ -35,6 +35,8 @@ Build responsive Flutter layouts from the constraint system outward. Prefer simp
 
 For a screen that can resize, open [Adaptive Flutter layouts](references/adaptive-layout.md). Use its checks for Split View, iPhone Duo, foldable devices, keyboard changes and transitions between navigation modes.
 
+For every iPhone Duo layout task, open and view the [Apple illustrations](references/adaptive-layout.md#apple-illustrations-for-duo) before working. Open them in a browser if Markdown does not display them. Keep them available while working and review them again alongside the resulting frames before handoff.
+
 - Share destinations, actions and state across arrangements. Use `MediaQuery.sizeOf(context)` for the whole window and `LayoutBuilder` for space allocated by a parent. Check usable height as well as width.
 - Choose the breakpoint where real content fits. Keep route, focus, selection, draft and scroll position stable through a live resize.
 - Check the same mounted screen on both sides of each breakpoint. Verify reachability with asymmetric insets, the keyboard and any reported interior obstacles.

@@ -17,17 +17,46 @@ Use this workflow for a view that can resize while somebody is using it.
 
 ## iPhone Duo and foldable windows
 
-- Expect compact and regular layouts, intermediate widths, short windows and Split View. A game can retain its chosen orientation. Fill the changing canvas and keep its controls usable. Avoid model checks, fixed screen dimensions, assumed posture or a permanent center gap.
-- Follow actual system placement. Side controls and the outer camera can consume one edge. The inner camera can become active. Check asymmetric margins on either side. Native bars may adapt automatically. Verify custom Flutter bars separately, including Back, Close, primary actions and overflow.
-- Edge padding and interior obstructions are different inputs. Check what the pinned engine supplies through `MediaQuery.displayFeaturesOf`. Verify actual platform support. For missing geometry, inspect the target SDK’s reserved-region APIs before considering a native bridge. Map view coordinates into local bounds, discard stale geometry after a resize and clear exclusions on removal.
-- Keep critical controls and text out of an active fold or camera region. Prefer placing dependent panes on opposite usable sides when they fit. Otherwise keep the task in a usable region with reachable scrolling. Preserve the ordinary layout when the obstruction disappears. Avoid shifting unrelated content with every hinge angle.
+- Use closed outer portrait and fully open inner landscape as the default Duo design and review pair unless the project has chosen another orientation. Choose the composition from actual window constraints and available space. Also check inner portrait, book and tabletop poses, and Split View where supported. Honor a game's deliberate orientation lock and fill the available canvas in each supported pose.
+- Follow the system’s side controls on closed outer portrait and inner landscape. On inner portrait, standard horizontal bars can remain. In Split View, account for controls on either outer edge. The outer camera and side controls can consume asymmetric space. Verify custom Flutter bars separately, including Back, Close, primary actions and overflow. Keep actions recognizable across transitions.
+- Keep the same destinations, active item, editing state and pending work when opening, closing or folding. A compact view can show the selected detail alone. When the inner window has room, restore the list alongside the same detail. On return to compact width, preserve a way back to the same list position.
+- Treat edge padding and interior obstructions separately. Verify what the pinned engine supplies through `MediaQuery.displayFeaturesOf`. For missing geometry, inspect the target SDK’s reserved-region APIs before considering a native bridge. Map view coordinates into local bounds, reject stale geometry after a resize and clear exclusions when the region disappears.
+- Place dependently arranged panes on opposite sides of a reported fold only if both remain usable. Otherwise use a single usable region with reachable scrolling and the same actions. Recheck the pane against the actual toolbar, keyboard and safe area. Where reserved-region geometry is unavailable, use the normal adaptive layout and reported insets. Keep native fold avoidance unverified until it is observed on the target.
+
+### Apple illustrations for Duo
+
+Open and view all six images at the start of every Duo layout task. If the Markdown preview does not show them, open the images in a browser. Keep the references available while working and view them again alongside the final frames before handoff.
+
+**Outer display.** Check compact portrait reachability and asymmetric space for the camera and side controls.
+
+![Apple’s closed iPhone Duo outer display in portrait](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-hero-outside@2x.png)
+
+**Inner display.** Check the fully open landscape layout and side control placement while retaining the same content and actions.
+
+![Apple’s fully open iPhone Duo inner display in landscape](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-hero-inside@2x.png)
+
+**Device poses.** Check the same task as the available width and height change, including partial folds.
+
+![Apple’s illustration of six iPhone Duo poses](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-poses@2x.png)
+
+**Mail.** Check that the selected detail stays visible as the list expands beside it, and that actions remain reachable at the side.
+
+![Apple Mail on the inner display with list, detail and side controls](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-mail-full@2x.png)
+
+**Reserved regions.** Keep critical text and controls clear of the reported fold and the inner camera while it is active.
+
+![Apple’s diagram of the inner camera and folding regions](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-safe-area-inner-camera@2x.png)
+
+**Notes.** Check that both panes adapt to the partial fold, or use one safe pane when both no longer fit.
+
+![Apple Notes with a sidebar and detail across a partially folded inner display](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-notes-sidebar-folded@2x.png)
 
 ## Exercise one mounted screen
 
 1. Test just below, at and above each content breakpoint, including an inset that pushes the available width back below it. Also test a short window, split width, long labels and an open keyboard.
 2. In a widget test set a known pixel ratio. Set `tester.view.physicalSize` to logical size multiplied by that ratio. Supply padding and keyboard insets in physical pixels. Restore overrides in teardown. Pump the app once, focus a field, enter a draft, select text and record the current route and side-effect counters.
 3. Change the same view through compact → expanded → split → keyboard → compact. Pump intermediate frames and check for exceptions. Verify focus, selection, visible text, scroll anchor, reachability and hit testing. Assert no writes during resize and exactly one effect after one tap.
-4. Inspect actual rendered frames for title and button alignment, clipping, obscured content, empty bands and subject cropping. On Duo, repeat on the installed build across both displays and a partial fold. Verify native chrome and keyboard behavior. Keep simulated renders separate from device evidence and identify any unverified poses.
+4. Inspect actual rendered frames for title and button alignment, clipping, obscured content, empty bands and subject cropping. On Duo, repeat on the installed build from closed outer portrait to open inner landscape and back, then check a partial fold and other supported poses. Verify native chrome, keyboard behavior and camera clearance against the illustrations above. Keep simulated renders separate from device evidence and identify any unverified poses.
 
 ## Source guides
 
