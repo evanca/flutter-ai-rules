@@ -30,7 +30,7 @@ and is attributed at the point of use.
 
 | Source | Prose | Code samples | Skills |
 |---|---|---|---|
-| [Flutter](https://docs.flutter.dev) and [Dart](https://dart.dev) docs | CC BY 4.0 | 3-Clause BSD | `architecture-feature-first`, `dart-3-updates`, `effective-dart`, `flutter-app-architecture`, `flutter-best-practices`, `flutter-errors`, `flutter-pre-caching`, `flutter-use-column-row-first`, `testing` |
+| [Flutter](https://docs.flutter.dev) and [Dart](https://dart.dev) docs | CC BY 4.0 | 3-Clause BSD | `architecture-feature-first`, `dart-3-updates`, `effective-dart`, `flutter-app-architecture`, `flutter-best-practices`, `flutter-errors`, `flutter-for-iphone-duo`, `flutter-pre-caching`, `flutter-use-column-row-first`, `testing` |
 | [Firebase](https://firebase.google.com/docs) and Google developer docs | CC BY 4.0 | Apache 2.0 | all `firebase-*` skills, `flutterfire-configure`, `generate-images-with-firebase-ai` |
 | [GitHub Docs](https://github.com/github/docs) | CC BY 4.0 | — | `code-review` |
 | [FlutterFire](https://firebase.flutter.dev) | 3-Clause BSD | 3-Clause BSD | `flutterfire-configure` |

@@ -1,6 +1,6 @@
 ---
 name: flutter-use-column-row-first
-description: Use when building or reviewing Flutter screens, responsive flex layouts, resizing windows, adaptive navigation, foldables, iPhone Duo, or keyboard and inset behavior.
+description: Use when building or reviewing Flutter screens, responsive flex layouts, resizing windows, adaptive navigation, foldables, or keyboard and inset behavior.
 license: MIT
 ---
 
@@ -33,13 +33,13 @@ Build responsive Flutter layouts from the constraint system outward. Prefer simp
 
 ## Resizing and adaptive composition
 
-For a screen that can resize, open [Adaptive Flutter layouts](references/adaptive-layout.md). Use its checks for Split View, iPhone Duo (side column and trailing rail for tab destinations), foldable devices, keyboard changes and transitions between navigation modes.
+For a screen that can resize, open [Adaptive Flutter layouts](references/adaptive-layout.md). Use its checks for Split View, foldable devices, keyboard changes and transitions between navigation modes.
 
-For every iPhone Duo layout task, open and view the [Apple illustrations](references/adaptive-layout.md#apple-illustrations-for-duo) before working. Open them in a browser if Markdown does not display them. Keep them available while working and review them again alongside the resulting frames before handoff.
+For the iPhone Duo, use the [flutter-for-iphone-duo](../flutter-for-iphone-duo/SKILL.md) skill.
 
 - Share destinations, actions and state across arrangements. Use `MediaQuery.sizeOf(context)` for the whole window and `LayoutBuilder` for space allocated by a parent. Check usable height as well as width.
 - Choose the breakpoint where real content fits. Keep route, focus, selection, draft and scroll position stable through a live resize.
-- Check the same mounted screen on both sides of each breakpoint. On iPhone Duo, confirm tab destinations sit in the side column on outer portrait and inner landscape. Verify reachability with asymmetric insets, the keyboard and any reported interior obstacles.
+- Check the same mounted screen on both sides of each breakpoint. Verify reachability with asymmetric insets, the keyboard and any reported interior obstacles.
 - For nested surfaces, review [radii, padding, and sibling gaps](references/adaptive-layout.md#review-radii-padding-and-sibling-gaps) against the existing theme and the painted frame.
 
 ## Avoid rigid layouts

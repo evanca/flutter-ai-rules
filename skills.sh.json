@@ -13,6 +13,7 @@
         "architecture-feature-first",
         "flutter-errors",
         "flutter-use-column-row-first",
+        "flutter-for-iphone-duo",
         "flutter-pre-caching"
       ]
     },

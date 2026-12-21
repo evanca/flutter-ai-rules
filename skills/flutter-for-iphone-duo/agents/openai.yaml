@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flutter for iPhone Duo"
+  short_description: "Lay out and verify Flutter apps on the foldable iPhone Duo"
+  default_prompt: "Use $flutter-for-iphone-duo to adapt this Flutter app to the iPhone Duo and verify both displays."
