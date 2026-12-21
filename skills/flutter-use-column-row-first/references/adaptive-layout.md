@@ -26,10 +26,18 @@ Use this workflow for a view that can resize while somebody is using it.
 ## iPhone Duo and foldable windows
 
 - Use closed outer portrait and fully open inner landscape as the default Duo design and review pair unless the project has chosen another orientation. Choose the composition from actual window constraints and available space. Also check inner portrait, book and tabletop poses, and Split View where supported. Honor a game's deliberate orientation lock and fill the available canvas in each supported pose.
-- Follow the system’s side controls on closed outer portrait and inner landscape. On inner portrait, standard horizontal bars can remain. In Split View, account for controls on either outer edge. The outer camera and side controls can consume asymmetric space. Verify custom Flutter bars separately, including Back, Close, primary actions and overflow. Keep actions recognizable across transitions.
-- Keep the same destinations, active item, editing state and pending work when opening, closing or folding. A compact view can show the selected detail alone. When the inner window has room, restore the list alongside the same detail. On return to compact width, preserve a way back to the same list position.
+- Apple moves toolbars, tab bars and navigation controls into a vertical side column on the outer display and on inner landscape, beside the status bar and camera. Only inner portrait keeps horizontal bars. Don't override the default bar placement. In Split View, account for controls on either outer edge.
+- Flutter has no system side bars. A custom bottom nav bar stays at the bottom. On outer portrait and inner landscape, render the tab destinations as a vertical rail on the trailing hardware edge, inside the side column and clear of the status and camera column. Put Back/Close first, then the primary action, then the tab destinations. Keep the same destinations and selected index as the phone bar. Keep controls on the same hardware side in RTL. A two-pane Duo screen that kept the phone's bottom nav contradicted Apple's Mail and Notes figures.
+- Place pane-specific controls above the pane they affect, as Mail keeps list controls above the leading pane.
+- Use an even number of grid columns so content divides cleanly at the fold.
+- Keep the same destinations, active item, editing state and pending work when opening, closing or folding. Prefer small adjustments to extreme changes. The outer display is a compact single pane. The inner display adds the next hierarchy level. Immersive, non-scrolling UI such as a calculator may use the full width. A compact view can show the selected detail alone. When the inner window has room, restore the list alongside the same detail. On return to compact width, preserve a way back to the same list position.
 - Treat edge padding and interior obstructions separately. Verify what the pinned engine supplies through `MediaQuery.displayFeaturesOf`. For missing geometry, inspect the target SDK’s reserved-region APIs before considering a native bridge. Map view coordinates into local bounds, reject stale geometry after a resize and clear exclusions when the region disappears.
+- The fold region is reserved only while the device is partially folded. Fully open, content may span the centre. Adapt pane widths and margins as the inner display folds. The inner camera region exists only while the camera is active. The outer camera is always present.
 - Place dependently arranged panes on opposite sides of a reported fold only if both remain usable. Otherwise use a single usable region with reachable scrolling and the same actions. Recheck the pane against the actual toolbar, keyboard and safe area. Where reserved-region geometry is unavailable, use the normal adaptive layout and reported insets. Keep native fold avoidance unverified until it is observed on the target.
+
+### Design in logical units
+
+Design in Flutter logical units, not HIG points. On the iPhone Duo simulator Flutter reported the inner window as 951×669 and the outer as 466×678, with an 84 right inset for the camera and status column. Apple's illustrations correspond to 1314×924 points. Boards drawn at 1314 wide held about 1.4× more than the app could show, and a right pane drawn at 480 was 336. Draw boards at the size the engine reports and export at 3x. Compare one board with a real simulator screenshot at the same scale before asking for approval.
 
 ### Apple illustrations for Duo
 
@@ -47,7 +55,7 @@ Open and view all seven images at the start of every Duo layout task. If the Mar
 
 ![Apple’s illustration of six iPhone Duo poses](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-poses@2x.png)
 
-**Mail.** On the closed display, check that the selected email can be read with its actions at the side. On the open display, check that the same email stays visible as the list expands beside it.
+**Mail.** On the closed display, check that the selected email can be read with its actions at the side. On the open display, check that the same email stays visible as the list expands beside it, and that the tab destinations sit in the side column.
 
 ![Apple Mail on the outer display with the selected email and side controls](https://developer.apple.com/tutorials/images/com.apple.HIG/designing-for-iphone-mail-compact@2x.png)
 
@@ -66,10 +74,11 @@ Open and view all seven images at the start of every Duo layout task. If the Mar
 1. Test just below, at and above each content breakpoint, including an inset that pushes the available width back below it. Also test a short window, split width, long labels and an open keyboard.
 2. In a widget test set a known pixel ratio. Set `tester.view.physicalSize` to logical size multiplied by that ratio. Supply padding and keyboard insets in physical pixels. Restore overrides in teardown. Pump the app once, focus a field, enter a draft, select text and record the current route and side-effect counters.
 3. Change the same view through compact → expanded → split → keyboard → compact. Pump intermediate frames and check for exceptions. Verify focus, selection, visible text, scroll anchor, reachability and hit testing. Assert no writes during resize and exactly one effect after one tap.
-4. Inspect actual rendered frames for title and button alignment, clipping, obscured content, empty bands and subject cropping. On Duo, repeat on the installed build from closed outer portrait to open inner landscape and back, then check a partial fold and other supported poses. Verify native chrome, keyboard behavior and camera clearance against the illustrations above. Keep simulated renders separate from device evidence and identify any unverified poses.
+4. Inspect actual rendered frames for title and button alignment, clipping, obscured content, empty bands and subject cropping. On Duo, repeat on the installed build from closed outer portrait to open inner landscape and back, then check a partial fold and other supported poses. Verify native chrome, keyboard behavior and camera clearance against the illustrations above. Confirm the side column is present on outer portrait and inner landscape with the tab destinations in it, grids use an even number of columns and the board-versus-simulator scale check was done. Keep simulated renders separate from device evidence and identify any unverified poses.
 
 ## Source guides
 
-- [Apple’s iPhone Duo guidelines](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) cover continuity, reserved regions, games and side controls.
-- [Flutter’s adaptive workflow](https://docs.flutter.dev/ui/adaptive-responsive/general) explains shared data, window and local measurements, and branching.
-- [Google’s animated Flutter layout codelab](https://codelabs.developers.google.com/codelabs/flutter-animated-responsive-layout#0) demonstrates bar and rail transitions and list-detail composition.
+- [Apple's iPhone Duo guidelines](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo) cover side controls, continuity, reserved regions, grids and games.
+- [Flutter's adaptive workflow](https://docs.flutter.dev/ui/adaptive-responsive/general) explains shared data, window and local measurements, and branching.
+- [Google's animated Flutter layout codelab](https://codelabs.developers.google.com/codelabs/flutter-animated-responsive-layout#0): the rail replaces `NavigationBar` above 600 wide. The list and detail `Flexible` flex grows from 1:1 below 800 to 1:2 by 1200 and 1:3 from 1600. One `AnimationController` drives the bar, rail and list-detail transitions and starts at its endpoint, so launch doesn't animate.
+- [flutter/demos `adaptive_scaffold.dart`](https://github.com/flutter/demos/blob/main/web_dashboard/lib/src/widgets/third_party/adaptive_scaffold.dart) feeds one destination list to a `BottomNavigationBar` below 640, a `NavigationRail` from 640 with the FAB in its `leading` slot, and a `Drawer` above 960. On the Duo, put the rail on the trailing edge.
