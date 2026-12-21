@@ -78,7 +78,7 @@ With a `.skills/` folder you can also reference a skill explicitly when you want
 | [`flutter-app-architecture`](./skills/flutter-app-architecture) | Scaffolding a project or refactoring into layers |
 | [`architecture-feature-first`](./skills/architecture-feature-first) | Designing folder structure for a new feature |
 | [`flutter-errors`](./skills/flutter-errors) | Hitting RenderFlex overflows, unbounded constraints, layout errors |
-| [`flutter-use-column-row-first`](./skills/flutter-use-column-row-first) | Building responsive layouts with Row, Column, Expanded, Flexible |
+| [`flutter-use-column-row-first`](./skills/flutter-use-column-row-first) | Responsive Flutter layouts, adaptive navigation, live resizing and iPhone Duo |
 | [`flutter-pre-caching`](./skills/flutter-pre-caching) | Preloading fonts, images, animations, or config |
 
 ### State management

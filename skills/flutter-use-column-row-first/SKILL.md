@@ -1,6 +1,6 @@
 ---
 name: flutter-use-column-row-first
-description: Use when building any Flutter screen or component to choose responsive Row, Column, Expanded, Flexible, and Spacer layouts before fixed-size or coordinate-based alternatives.
+description: Use when building or reviewing Flutter screens, responsive flex layouts, resizing windows, adaptive navigation, foldables, iPhone Duo, or keyboard and inset behavior.
 license: MIT
 ---
 
@@ -30,6 +30,14 @@ Build responsive Flutter layouts from the constraint system outward. Prefer simp
 - Use `Wrap` when horizontal children should move onto another run instead of shrinking or overflowing.
 - Use `LayoutBuilder`, breakpoints, or adaptive widgets when the composition itself must change with available space.
 - Use `SafeArea` when content must avoid system intrusions.
+
+## Resizing and adaptive composition
+
+For a screen that can resize, open [Adaptive Flutter layouts](references/adaptive-layout.md). Use its checks for Split View, iPhone Duo, foldable devices, keyboard changes and transitions between navigation modes.
+
+- Share destinations, actions and state across arrangements. Use `MediaQuery.sizeOf(context)` for the whole window and `LayoutBuilder` for space allocated by a parent. Check usable height as well as width.
+- Choose the breakpoint where real content fits. Keep route, focus, selection, draft and scroll position stable through a live resize.
+- Check the same mounted screen on both sides of each breakpoint. Verify reachability with asymmetric insets, the keyboard and any reported interior obstacles.
 
 ## Avoid rigid layouts
 
