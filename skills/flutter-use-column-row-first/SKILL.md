@@ -40,6 +40,7 @@ For every iPhone Duo layout task, open and view the [Apple illustrations](refere
 - Share destinations, actions and state across arrangements. Use `MediaQuery.sizeOf(context)` for the whole window and `LayoutBuilder` for space allocated by a parent. Check usable height as well as width.
 - Choose the breakpoint where real content fits. Keep route, focus, selection, draft and scroll position stable through a live resize.
 - Check the same mounted screen on both sides of each breakpoint. Verify reachability with asymmetric insets, the keyboard and any reported interior obstacles.
+- For nested surfaces, review [radii, padding, and sibling gaps](references/adaptive-layout.md#review-radii-padding-and-sibling-gaps) against the existing theme and the painted frame.
 
 ## Avoid rigid layouts
 

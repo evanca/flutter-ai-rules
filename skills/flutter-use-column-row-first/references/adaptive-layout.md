@@ -9,6 +9,14 @@ Use this workflow for a view that can resize while somebody is using it.
 3. Derive a breakpoint from the minimum usable widths of both panes, the gap and any navigation rail. Check height independently with real titles, controls and wrapped content. For example, 264 + 16 + 340 needs 620 logical pixels **after** insets. A 640-wide window with 36 occupied at the side still needs one pane. Material’s 600 navigation example is a starting point for that component.
 4. Choose the simplest arrangement that fits. Reflow or bound a reading column before adding a pane. A list and its detail can coexist at larger sizes. When collapsing, keep the active detail visible with a path back to the same list position. Keep navigation outside the content rearrangement.
 
+## Review radii, padding, and sibling gaps
+
+- Use the project's theme tokens for spacing and one radius per surface level. Use a shared gap between equivalent siblings, internal padding between a surface and its content, and outer spacing between groups. Check each separately so adjacent widgets do not silently double the intended gap.
+- For nested rounded surfaces designed to follow the same curve, use `innerRadius = max(2, outerRadius - inset)` in logical pixels. Measure the inset from the visible outer frame edge to the visible inner edge. Transparent asset margins and shadows can make the painted edges differ from widget bounds. Independent controls can keep their own component shape tokens.
+- Resolve system insets per edge, once. Derive nested corners from the actual painted inset after the layout settles. When a corner has different horizontal and vertical offsets, use per-axis radii if the design calls for an elliptical corner. If the surfaces no longer share a deliberate curve, use the appropriate surface token.
+- For a theme with a 24-point outer radius and 8 points between painted edges, the inner radius is 16. With a 24-point outer radius and insets of 8 horizontally and 12 vertically, the matching corner uses `Radius.elliptical(16, 12)`. With a 12-point radius and a 12-point inset, the minimum gives a 2-point inner radius. These values illustrate the calculation. Use the actual theme values.
+- At each layout breakpoint, test the resolved shape values and edge-to-edge gaps where widget geometry represents the painted frame. Use a rendered frame or golden for clipped surfaces and assets with transparent margins. Check both asymmetric inset directions, larger text, keyboard, and compact/expanded layouts for crowded corners, touching siblings, doubled gaps and controls that remain reachable.
+
 ## Preserve continuity
 
 - Keep controllers and state above the switch. For a row that becomes a column, prefer one `Flex` with a changing axis and stable keyed siblings. Moving a local key under a different parent can still destroy its state. Keep only one live editor and one active input target.
