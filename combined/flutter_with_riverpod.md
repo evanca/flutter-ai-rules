@@ -119,7 +119,7 @@
 5. Consider including explanations of terminology, links, and references in library-level docs.
 6. Start doc comments with a single-sentence summary.
 7. Separate the first sentence of a doc comment into its own paragraph.
-8. Use square brackets in doc comments to refer to in-scope identifiers.
+8. Use square brackets in doc comments to refer to in-scope identifiers; write the name without parentheses or arguments (`[anotherMethod]`, not `[anotherMethod()]`).
 9. Use prose to explain parameters, return values, and exceptions.
 10. Put doc comments before metadata annotations.
 11. Document why code exists or how it should be used, not just what it does.
@@ -236,7 +236,7 @@
 2. In functional providers, obtain `Ref` as a parameter; in class-based providers, access it as a property of the Notifier.
 3. Prefer using `ref.watch` to combine requests, as it enables reactive and declarative logic that automatically recomputes when dependencies change.
 4. When using `ref.watch` with asynchronous providers, use `.future` to await the value if you need the resolved result, otherwise you will receive an `AsyncValue`.
-5. Avoid calling `ref.watch` inside imperative code (e.g., listener callbacks or Notifier methods); only use it during the build phase of the provider.
+5. Call `ref.watch` only while a widget or provider is being built, including after an `await` inside an async provider; in code that runs later (e.g., event handlers, listener callbacks, `Timer`s, `State.initState`, or Notifier methods other than `build`), use `ref.read` instead.
 6. Use `ref.listen` as an alternative to `ref.watch` for imperative subscriptions, but prefer `ref.watch` for most cases as `ref.listen` is more error-prone.
 7. It is safe to use `ref.listen` during the build phase; listeners are automatically cleaned up when the provider is recomputed.
 8. Use the return value of `ref.listen` to manually remove listeners when needed.

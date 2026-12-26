@@ -207,6 +207,7 @@ Rules:
 - Trigger state changes via `bloc.add(Event())`, not custom public methods.
 - Keep event handler methods private (`_onEventName`).
 - Internal/repository events must be private and may use custom transformers.
+- Each `on<E>()` handler applies its transformer only to its own event type. Transformers on different handlers do not coordinate: `sequential()` prevents overlap within that handler, not across the whole `Bloc`.
 
 ---
 

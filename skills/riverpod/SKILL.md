@@ -81,7 +81,8 @@ final provider = StreamProvider<int>((ref) {
 });
 ```
 
-- **Never** call `ref.watch` inside callbacks, listeners, or Notifier methods.
+- **Never** call `ref.watch` inside callbacks, listeners, `Timer`s, `State.initState`, or Notifier methods other than `build`; use `ref.read` there instead.
+- Calling `ref.watch` after an `await` inside an async provider is fine — the provider is still being built.
 - Use `ref.read(yourNotifierProvider.notifier).method()` to call Notifier methods from the UI.
 - Check `context.mounted` before using `ref` after an `await` in async callbacks.
 

@@ -81,7 +81,7 @@
 5. Consider including explanations of terminology, links, and references in library-level docs.
 6. Start doc comments with a single-sentence summary.
 7. Separate the first sentence of a doc comment into its own paragraph.
-8. Use square brackets in doc comments to refer to in-scope identifiers.
+8. Use square brackets in doc comments to refer to in-scope identifiers; write the name without parentheses or arguments (`[anotherMethod]`, not `[anotherMethod()]`).
 9. Use prose to explain parameters, return values, and exceptions.
 10. Put doc comments before metadata annotations.
 11. Document why code exists or how it should be used, not just what it does.
@@ -234,7 +234,7 @@
 8. Override `onError` in both `Cubit`/`Bloc` and `BlocObserver` for error handling.
 9. Add events to a `Bloc` in response to user actions or lifecycle events.
 10. Use `onTransition` in `Bloc` to observe the full transition (event, current state, next state).
-11. Use event transformers (e.g., debounce, throttle) in `Bloc` for advanced event processing.
+11. Use event transformers (e.g., debounce, throttle) in `Bloc` for advanced event processing. Each `on<E>()` handler applies its transformer independently, so ordering guarantees such as `sequential()` do not span handlers.
 12. Prefer `Cubit` for simplicity and less boilerplate; prefer `Bloc` for traceability and advanced event handling.
 13. If unsure, start with `Cubit` and refactor to `Bloc` if needed as requirements grow.
 14. Initialize `BlocObserver` in `main.dart` for debugging and logging.

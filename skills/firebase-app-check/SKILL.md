@@ -52,6 +52,17 @@ await FirebaseAppCheck.instance.activate(
 
 Avoid calling `FirebaseApp.configure()` natively in your `AppDelegate` — `Firebase.initializeApp()` already configures the native default app. If you must call it, install your `AppCheckProviderFactory` **before** `configure()`; otherwise the Apple SDK locks in `DeviceCheck` on physical devices and the `providerApple` passed to `activate()` (including `AppleDebugProvider`) is silently ignored. This is easiest to miss because simulators already default to the debug provider. `activate()` on Android is unaffected. See [flutterfire#18613](https://github.com/firebase/flutterfire/issues/18613).
 
+### Leaving Out the reCAPTCHA Enterprise SDK on iOS
+
+With Swift Package Manager, the iOS plugin adds the reCAPTCHA Enterprise SDK so that `AppleReCaptchaProvider` works without extra setup. If the app uses another Apple provider, leave the SDK out by setting an environment variable at build time (`firebase_app_check` 0.5.3+):
+
+```bash
+FIREBASE_APP_CHECK_WITHOUT_RECAPTCHA=true flutter build ios
+```
+
+- After turning the variable on or off for an already-built project, run `flutter clean --include-xcode-workspace` (`flutter clean` on Flutter versions before 3.50). Otherwise Xcode reuses the previous package graph: the build fails with `Missing package product` after turning it on, or the SDK stays missing after turning it off.
+- With CocoaPods, the plugin does not add the SDK. Only `AppleReCaptchaProvider` needs it: add `pod 'RecaptchaEnterprise'` to the `Podfile`, or that provider configures nothing and App Check token requests fail.
+
 ---
 
 ## 2. Provider Selection
@@ -69,6 +80,14 @@ Avoid calling `FirebaseApp.configure()` natively in your `AppDelegate` — `Fire
 | `AppleAppAttestProvider()` | Enhanced security (iOS 14+, macOS 14+) |
 | `AppleAppAttestWithDeviceCheckFallbackProvider()` | App Attest with Device Check fallback |
 | `AppleDebugProvider()` | Development / CI only |
+
+**Windows** (pass as `providerWindows`):
+| Provider | Use case |
+|---|---|
+| `WindowsDebugProvider(debugToken: ...)` | Development only (default); pass a console-registered token |
+| `WindowsCustomProvider` | Production: your backend mints the token (`firebase_app_check` 0.5.3+) |
+
+Windows defaults to the debug provider, so set `providerWindows` to `WindowsCustomProvider` for production builds.
 
 **Web:**
 | Provider | Use case |

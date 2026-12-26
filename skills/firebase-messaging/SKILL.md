@@ -88,6 +88,17 @@ Background handler rules:
 - Cannot update app state or execute UI-impacting logic — runs in a separate isolate.
 - Call `Firebase.initializeApp()` before using any other Firebase services.
 
+**Turning off the Android background handler:** registration is stored on the device, so removing `onBackgroundMessage` from `main()` does not clear it — installs that registered a handler keep starting a background engine on pushes, even if not opened since the update. To disable it (`firebase_messaging` 17.1.0+), add inside `<application>` in `AndroidManifest.xml`:
+
+```xml
+<meta-data
+    android:name="firebase_messaging_background_handler_enabled"
+    android:value="false" />
+```
+
+- Use `android:value`; `android:resource` is ignored.
+- `false` takes effect for a process started by a push and wins over a stored handler. That push also deletes the stored registration, so after removing the entry the app must be opened and call `onBackgroundMessage` again.
+
 ---
 
 ## 3. Permissions

@@ -87,12 +87,13 @@
 11. Prefer starting non-boolean variable or property comments with a noun phrase.
 12. Prefer starting boolean variable or property comments with "Whether" followed by a noun or gerund phrase.
 13. Prefer starting library or type comments with noun phrases; the documentation should describe an *instance* of the type.
-14. Use square brackets in doc comments to refer to in-scope identifiers.
+14. Use square brackets in doc comments to refer to in-scope identifiers; write the name without parentheses or arguments (`[anotherMethod]`, not `[anotherMethod()]`).
 15. Use prose to explain parameters, return values, and exceptions.
 	- Consider using short sections such as "The [parameter]", "Returns", and "Throws" to make parameter and error documentation clearer.
 16. Put doc comments before metadata annotations.
 17. Document why code exists or how it should be used, not just what it does.
 18. When referring to the current object in a doc comment, prefer a qualifier after "this" (e.g., "this box") rather than bare "this", which can be ambiguous.
+19. Consider including code samples in doc comments. In packages, prefer keeping Dart samples in an external file under `example/` or `test/` and embedding them with `{@example /example/file.dart#region}` on its own line (Dart 3.13+), so they can be formatted, analyzed, and tested; use inline fenced code blocks for short snippets, pseudocode, or non-Dart code.
 
 ### Testing
 1. Write unit tests for business logic.

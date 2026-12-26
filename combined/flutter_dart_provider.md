@@ -79,7 +79,7 @@
 5. Consider including explanations of terminology, links, and references in library-level docs.
 6. Start doc comments with a single-sentence summary.
 7. Separate the first sentence of a doc comment into its own paragraph.
-8. Use square brackets in doc comments to refer to in-scope identifiers.
+8. Use square brackets in doc comments to refer to in-scope identifiers; write the name without parentheses or arguments (`[anotherMethod]`, not `[anotherMethod()]`).
 9. Use prose to explain parameters, return values, and exceptions.
 10. Put doc comments before metadata annotations.
 11. Document why code exists or how it should be used, not just what it does.

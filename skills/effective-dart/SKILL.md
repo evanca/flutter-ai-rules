@@ -155,10 +155,11 @@ int add(int a, int b) { ... }
 - Start function/method comments with a **third-person verb** if the main purpose is a side effect.
 - Start with a **noun or non-imperative verb phrase** if returning a value is the primary purpose.
 - Start **boolean** variable/property comments with "Whether" followed by a noun or gerund phrase.
-- Use `[identifier]` in doc comments to refer to in-scope identifiers.
+- Use `[identifier]` in doc comments to refer to in-scope identifiers; write the name without parentheses or arguments (`[anotherMethod]`, not `[anotherMethod()]`).
 - Use **prose** to explain parameters, return values, and exceptions (e.g., "The [param]", "Returns", "Throws" sections).
 - Put doc comments **before** metadata annotations.
 - Document **why** code exists or how it should be used, not just what it does.
+- Consider including **code samples** in doc comments. In packages, prefer keeping Dart samples in an external file under `example/` or `test/` and embedding them with `{@example /example/file.dart#region}` on its own line (Dart 3.13+), so they can be formatted, analyzed, and tested; use inline fenced code blocks for short snippets, pseudocode, or non-Dart code.
 
 ---
 
